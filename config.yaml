@@ -1,0 +1,14 @@
+# Mini SOC Configuration
+
+detection:
+  brute_force:
+    threshold: 5
+    window_seconds: 60
+    cooldown_seconds: 300
+  
+  web_recon:
+    cooldown_seconds: 60
+
+system:
+  log_retention_days: 7
+  environment: "production"

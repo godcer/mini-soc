@@ -1,75 +1,110 @@
-# Mini SOC & SIEM Platform
+# 🛡️ Mini SOC & SIEM Platform
+### Advanced Security Operations Center Dashboard & Simulation Engine
 
-A defensive, blue-team focused Security Operations Center (SOC) dashboard and Security Information and Event Management (SIEM) tool. This project ingests logs in real-time, correlates events using a stateful detection engine, and generates alerts for security analysts.
+![Cyber Security](https://img.shields.io/badge/Security-Blue%20Team-blue?style=for-the-badge&logo=shield)
+![Python](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-![Dashboard Preview](dashboard_preview.png)
+> **A professional-grade defensive security tool designed to simulate, detect, and visualize cyber threats in real-time.**
 
-## Features
+---
 
-*   **Real-time Log Ingestion**: Watches log files (e.g., `logs/*.log`) for new entries.
-*   **Normalization**: Parses raw logs (SSH, Web) into a Unified Event Format.
-*   **Detection Engine**:
-    *   **Brute Force Detection**: Flags multiple failed logins from a single IP.
-    *   **Web Reconnaissance**: Identifies malicious URI patterns (SQLi, XSS payloads).
-    *   **Suspicious Activity**: Correlates login successes after brute force attempts.
-*   **Analyst Dashboard**: React-based UI for monitoring live feeds and managing alerts.
-*   **Alert Lifecycle**: Triage, investigate, and resolve incidents.
+## 🎥 Live Demonstration
 
-## Architecture
+![Mini SOC Demo](mini_soc_demo.webp)
 
-![Architecture](architecture.svg)
+*Watch the system detect a Brute Force attack, generate a deduplicated alert, and facilitate incident resolution in real-time.*
 
-`Log Source` -> **Ingestor** -> **Normalizer** -> **Detection Engine** -> **Database (SQLite)** -> **API (FastAPI)** -> **Dashboard (React)**
+---
 
-## Tech Stack
+## 🚀 Project Overview
 
-*   **Backend**: Python 3.10+, FastAPI, SQLAlchemy, SQLite, Watchdog
-*   **Frontend**: React, Vite, TailwindCSS, Lucide Icons
-*   **Analysis**: Regex-based parsing, Stateful sliding-window correlation
+The **Mini SOC Platform** is a fully functional Security Information and Event Management (SIEM) prototype. It bridges the gap between raw log data and actionable security intelligence.
 
-## Getting Started
+Unlike static dashboards, this project features a **stateful detection engine** that correlates events over time, implementing advanced logic to reduce "alert fatigue" common in real-world SOCs.
+
+### Key Features
+
+#### 🧠 Intelligent Detection Engine
+*   **Stateful Correlation**: Tracks user behavior across time windows (e.g., detecting 5 failed logins followed by a success).
+*   **Confidence Scoring**: Assigns dynamic scores (0-100) to alerts based on pattern matching reliability.
+*   **Smart Deduplication**: Aggregates identical alerts from the same source to keep the console clean.
+*   **Cooldown Throttling**: Automatically silences noisy entities to prevent system overload.
+
+#### 👁️ Cyber SOC Dashboard
+*   **Real-Time Visualization**: WebSocket-driven "Live Stream" of ingesting logs.
+*   **Interactive Simulations**: Built-in Red Team modules to trigger **Brute Force** and **Web Reconnaissance** attacks for testing.
+*   **Threat Intelligence Map**: Geospatial visualization of attack origins.
+*   **Incident Lifecycle**: Full workflow support (`OPEN` → `INVESTIGATING` → `RESOLVED`) with audit trails.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+graph LR
+    subgraph "Ingestion Layer"
+        L[Log Files] -->|FileWatcher| P[Normalizer]
+    end
+    
+    subgraph "Core Logic"
+        P -->|UnifiedEvent| D[Detection Engine]
+        D -->|State Tracking| M[In-Memory Store]
+        D -->|Alert?| DB[(SQLite Database)]
+    end
+    
+    subgraph "Presentation"
+        DB -->|API| F[FastAPI Backend]
+        F <-->|WebSocket| UI[React Dashboard]
+    end
+```
+
+## 🛠️ Technology Stack
+
+*   **Backend**: Python 3.10+, FastAPI, SQLAlchemy, Watchdog, PyYAML
+*   **Frontend**: React 18, Vite, TailwindCSS, Lucide Icons, Framer Motion
+*   **Persistence**: SQLite (Relational), File Systems (Logs)
+*   **DevOps**: Virtual Environment, Automated Setup Script
+
+---
+
+## ⚡ Getting Started
 
 ### Prerequisites
-
-*   **Python 3.10+**
-*   **Node.js & npm**
+*   Python 3.10+
+*   Node.js & npm
 
 ### Installation
-
 1.  **Clone the Repository**
     ```bash
     git clone https://github.com/your-username/mini-soc.git
     cd mini-soc
     ```
 
-2.  **Run the Setup & Start Script**
+2.  **One-Click Launch**
     ```bash
-    # This script handles everything: identifying venv, starting backend, and launching frontend.
+    # This magic script sets up the venv, installs deps, and launches everything.
     python start.py
     ```
 
-    *If you prefer manual setup:*
-    *   Backend: `python -m venv venv` -> `pip install -r requirements.txt` -> `uvicorn src.main:app --reload`
-    *   Frontend: `cd frontend` -> `npm install` -> `npm run dev`
+3.  **Access the Dashboard**
+    Open **http://localhost:5173** to enter the SOC.
 
-### Access the Dashboard
-Open **http://localhost:5173** in your browser.
+---
 
-## Project Structure
+## 🛡️ Security & Ethics
 
-```
-├── src/
-│   ├── ingestor/      # File watching logic
-│   ├── normalizer/    # Log parsing and formatting
-│   ├── detector/      # Detection rules and engine
-│   ├── storage/       # Database models
-│   ├── api/           # REST API endpoints
-│   └── main.py        # Application entry point
-├── frontend/          # React Dashboard
-├── logs/              # Log file directory
-└── tests/             # Verification scripts
-```
+> [!IMPORTANT]
+> **Defensive Tool Only**: This platform is engineered strictly for **Blue Team** operations and educational defense simulation.
 
-## Security & Ethics
+*   **No Active Scanning**: The detection engine is passive-only.
+*   **Safe Simulation**: Built-in simulations (Brute Force, Web Scan) target *localhost only* and write to local dummy logs.
+*   **Privacy First**: No PII enrichment or external data exfiltration.
+*   **Operational Safety**: Includes rate-limiting and circuit breakers to prevent system resource exhaustion.
 
-This tool is designed for **defensive educational purposes only**. It performs passive monitoring and does not engage in active scanning, exploitation, or offensive actions. 
+---
+
+## 👨‍💻 Author
+
+Built with ❤️ by a Security Engineer who loves clean code and dark mode.

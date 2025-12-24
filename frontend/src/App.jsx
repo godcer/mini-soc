@@ -273,8 +273,8 @@ function TabButton({ id, label, icon, active, set }) {
     <button
       onClick={() => set(id)}
       className={`flex items-center gap-2 px-6 py-3 rounded-t-lg transition-all relative overflow-hidden group ${isActive
-          ? 'text-cyber-primary bg-white/5 border-b-2 border-cyber-primary'
-          : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+        ? 'text-cyber-primary bg-white/5 border-b-2 border-cyber-primary'
+        : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
         }`}
     >
       <span className="relative z-10 flex items-center gap-2 text-sm font-medium tracking-wide">
@@ -333,8 +333,8 @@ function AlertsTable({ alerts, onResolve, onSelect }) {
             >
               <td className="p-4">
                 <span className={`inline-flex items-center gap-2 px-2.5 py-1 rounded text-[10px] font-bold tracking-wide uppercase border ${alert.severity === 'CRITICAL' ? 'bg-cyber-danger/10 text-cyber-danger border-cyber-danger/20 shadow-[0_0_10px_rgba(255,46,99,0.2)]' :
-                    alert.severity === 'HIGH' ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' :
-                      'bg-cyber-primary/10 text-cyber-primary border-cyber-primary/20'
+                  alert.severity === 'HIGH' ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' :
+                    'bg-cyber-primary/10 text-cyber-primary border-cyber-primary/20'
                   }`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${alert.severity === 'CRITICAL' ? 'bg-cyber-danger animate-pulse' : 'bg-current'
                     }`}></span>
@@ -349,7 +349,7 @@ function AlertsTable({ alerts, onResolve, onSelect }) {
                 {alert.description}
               </td>
               <td className="p-4">
-                <span className={`text-[10px] uppercase font-bold tracking-widest ${alert.status === 'NEW' ? 'text-cyber-success' : 'text-slate-500'}`}>
+                <span className={`text-[10px] uppercase font-bold tracking-widest ${['NEW', 'OPEN'].includes(alert.status) ? 'text-cyber-success' : 'text-slate-500'}`}>
                   {alert.status}
                 </span>
               </td>
@@ -380,7 +380,7 @@ function EventsLog({ events }) {
             {format(new Date(e.timestamp), 'HH:mm:ss.SSS')}
           </span>
           <span className={`shrink-0 w-24 font-bold ${e.event_type.includes('SSH') ? 'text-cyber-secondary' :
-              e.event_type.includes('WEB') ? 'text-cyber-warning' : 'text-slate-400'
+            e.event_type.includes('WEB') ? 'text-cyber-warning' : 'text-slate-400'
             }`}>
             {e.event_type}
           </span>

@@ -11,8 +11,9 @@ class Severity(str, Enum):
     CRITICAL = "CRITICAL"
 
 class AlertStatus(str, Enum):
-    NEW = "NEW"
+    OPEN = "OPEN"
     INVESTIGATING = "INVESTIGATING"
+    CLOSED = "CLOSED"
     RESOLVED = "RESOLVED"
     FALSE_POSITIVE = "FALSE_POSITIVE"
 
@@ -38,7 +39,10 @@ class Alert(BaseModel):
     rule_id: str
     rule_name: str
     severity: Severity = Severity.LOW
+    confidence_score: int = Field(default=50, ge=0, le=100)
     description: str
     source_ip: Optional[str] = None
-    status: AlertStatus = AlertStatus.NEW
+    status: AlertStatus = AlertStatus.OPEN
+    deduplication_token: Optional[str] = None
     related_events: List[str] = Field(default_factory=list)  # List of Event IDs
+    metadata: Dict[str, Any] = Field(default_factory=dict)

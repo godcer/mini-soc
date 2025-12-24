@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, String, DateTime, JSON, ForeignKey, Enum as SQLEnum
+from sqlalchemy import create_engine, Column, String, DateTime, JSON, ForeignKey, Integer, Enum as SQLEnum
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from datetime import datetime
 import uuid
@@ -26,12 +26,26 @@ class DBAlert(Base):
     rule_id = Column(String)
     rule_name = Column(String)
     severity = Column(SQLEnum(Severity))
+    confidence_score = Column(Integer, default=50)
     description = Column(String)
-    source_ip = Column(String, nullable=True)
-    status = Column(SQLEnum(AlertStatus), default=AlertStatus.NEW)
+    source_ip = Column(String, nullable=True, index=True)
+    status = Column(SQLEnum(AlertStatus), default=AlertStatus.OPEN, index=True)
+    deduplication_token = Column(String, nullable=True, index=True)
     
     # Simple JSON list storage for related event IDs for this mini-soc
     related_events = Column(JSON, default=[])
+    metadata_field = Column(JSON, default={})
+
+class AlertHistory(Base):
+    __tablename__ = 'alert_history'
+    
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    alert_id = Column(String, ForeignKey('alerts.id'), index=True)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+    previous_status = Column(String, nullable=True)
+    new_status = Column(String, nullable=True)
+    changed_by = Column(String, default="System")
+    details = Column(String, nullable=True)
 
 class AnalystNote(Base):
     __tablename__ = 'notes'

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel
 
 from src.models import UniEvent, Alert, AlertStatus 
-from src.storage.db import init_db, SessionLocal, DBEvent, DBAlert, AnalystNote
+from src.storage.db import init_db, SessionLocal, DBEvent, DBAlert, AnalystNote, AlertHistory
 from src.ingestor.file_watcher import LogIngestor
 from src.normalizer.parser import LogParser
 from src.detector.engine import DetectionEngine
@@ -147,11 +147,21 @@ def get_events(limit: int = 50, db: Session = Depends(get_db)):
     return events
 
 @app.get("/api/alerts")
-def get_alerts(status: str = None, db: Session = Depends(get_db)):
+def get_alerts(status: str = None, severity: str = None, limit: int = 50, db: Session = Depends(get_db)):
     query = db.query(DBAlert)
+    
     if status:
-        query = query.filter(DBAlert.status == status)
-    return query.order_by(DBAlert.timestamp.desc()).all()
+        # Allow multiple statuses comma-separated
+        statuses = status.split(',')
+        if len(statuses) > 1:
+            query = query.filter(DBAlert.status.in_(statuses))
+        else:
+            query = query.filter(DBAlert.status == status)
+            
+    if severity:
+        query = query.filter(DBAlert.severity == severity)
+        
+    return query.order_by(DBAlert.timestamp.desc()).limit(limit).all()
 
 @app.put("/api/alerts/{alert_id}")
 def update_alert(alert_id: str, status: AlertStatus, note: str = None, db: Session = Depends(get_db)):
@@ -159,9 +169,21 @@ def update_alert(alert_id: str, status: AlertStatus, note: str = None, db: Sessi
     if not alert:
         raise HTTPException(status_code=404, detail="Alert not found")
     
+    previous_status = alert.status
     alert.status = status
+    
+    # Audit changes
+    history = AlertHistory(
+        alert_id=alert.id,
+        previous_status=previous_status,
+        new_status=status,
+        details=f"Status changed to {status}. Note added: {True if note else False}",
+        changed_by="Analyst"
+    )
+    db.add(history)
+
     if note:
-        new_note = AnalystNote(alert_id=alert_id, content=note)
+        new_note = AnalystNote(alert_id=alert_id, content=note, author="Analyst")
         db.add(new_note)
     
     db.commit()
@@ -205,9 +227,21 @@ def get_history(db: Session = Depends(get_db)):
     formatted_ips = [{"ip": k, "count": v} for k, v in ip_counts.items()]
     formatted_ips.sort(key=lambda x: x['count'], reverse=True)
     
+    # 3. Rule Trigger Counts
+    rule_counts_db = db.query(DBAlert.rule_name).all()
+    rule_stats = {}
+    for r in rule_counts_db:
+        name = r[0]
+        rule_stats[name] = rule_stats.get(name, 0) + 1
+        
+    formatted_rules = [{"name": k, "count": v} for k, v in rule_stats.items()]
+    formatted_rules.sort(key=lambda x: x['count'], reverse=True)
+
     return {
         "history": history,
-        "top_ips": formatted_ips[:5]
+        "top_ips": formatted_ips[:5],
+        "top_rules": formatted_rules[:5],
+        "alerts_per_minute": len(rule_counts_db) / 60 if len(rule_counts_db) > 0 else 0 # Mock/Simple avg
     }
 
 # --- Simulation ---

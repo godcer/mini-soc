@@ -1,5 +1,6 @@
 import time
 import os
+import logging
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 from typing import Callable
@@ -43,10 +44,13 @@ class LogFileHandler(FileSystemEventHandler):
 
             for line in new_lines:
                 if line.strip():
-                    self.callback(file_path, line.strip())
+                    try:
+                        self.callback(file_path, line.strip())
+                    except Exception as cb_e:
+                        logging.error(f"Callback failed for {file_path}: {cb_e}")
                     
         except Exception as e:
-            print(f"Error reading {file_path}: {e}")
+            logging.error(f"Error reading {file_path}: {e}")
 
 class LogIngestor:
     def __init__(self, log_dir: str, callback: Callable[[str, str], None]):
@@ -56,7 +60,7 @@ class LogIngestor:
         self.handler = LogFileHandler(callback)
 
     def start(self):
-        print(f"Starting ingestion on {self.log_dir}...")
+        logging.info(f"Starting ingestion on {self.log_dir}...")
         self.observer.schedule(self.handler, self.log_dir, recursive=False)
         self.observer.start()
 

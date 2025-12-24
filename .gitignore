@@ -19,3 +19,7 @@ soc.db
 # Editor
 .vscode/
 .idea/
+
+
+# Documentation
+interview_guide.md
