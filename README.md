@@ -10,11 +10,11 @@
 
 ---
 
-## 🎥 Live Demonstration
+## 📷 Dashboard Preview
 
-![Mini SOC Demo](mini_soc_demo.webp)
+![Mini SOC Dashboard](dashboard_preview.png)
 
-*Watch the system detect a Brute Force attack, generate a deduplicated alert, and facilitate incident resolution in real-time.*
+*Real-time Global Threat Map and Active Incident Monitoring.*
 
 ---
 
